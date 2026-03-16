@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OpenCV — Veille Technologique</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f4f4f4;
+      color: #111;
+    }
+
+    nav {
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 18px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-title { font-size: 14px; font-weight: 700; color: #111; }
+    .nav-links { display: flex; gap: 24px; list-style: none; }
+    .nav-links a {
+      font-size: 13px; font-weight: 500;
+      color: #666; text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #16a34a; }
+
+    .hero {
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 90px 40px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(22,163,74,0.2);
+      color: #4ade80;
+      font-size: 12px; font-weight: 600;
+      padding: 5px 14px; border-radius: 20px;
+      margin-bottom: 20px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: #16a34a; }
+    .hero p {
+      font-size: 16px;
+      color: #999;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.75;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 22px 28px;
+      border-bottom: 1px solid #f0f0f0;
+      background: #fafafa;
+    }
+    .card-num {
+      background: #16a34a;
+      color: #fff;
+      font-size: 13px; font-weight: 700;
+      width: 30px; height: 30px;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-header h2 { font-size: 17px; font-weight: 700; }
+
+    .card-body { padding: 28px; }
+    .card-body p {
+      font-size: 15px;
+      color: #444;
+      line-height: 1.85;
+      margin-bottom: 14px;
+    }
+    .card-body p:last-child { margin-bottom: 0; }
+    .card-body strong { color: #111; font-weight: 600; }
+
+    .highlight {
+      background: #f0fdf4;
+      border-left: 3px solid #16a34a;
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin: 20px 0;
+      font-size: 14px;
+      color: #15803d;
+      line-height: 1.75;
+    }
+
+    .liste { list-style: none; display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+    .liste li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 14px;
+      color: #444;
+      line-height: 1.75;
+    }
+    .liste li::before {
+      content: "—";
+      color: #16a34a;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .outils-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .outil-item {
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .outil-item .outil-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 6px;
+    }
+    .outil-item .outil-desc {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.7;
+    }
+
+    .code-block {
+      background: #1a1a1a;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 16px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #ccc;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+
+    .projets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .projet-box {
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 22px;
+      background: #fafafa;
+      transition: border-color 0.2s;
+    }
+    .projet-box:hover { border-color: #16a34a; }
+    .projet-title {
+      font-size: 14px; font-weight: 700;
+      color: #111; margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #ebebeb;
+    }
+    .projet-desc { font-size: 13px; color: #555; line-height: 1.7; }
+
+    footer {
+      background: #111;
+      color: #555;
+      text-align: center;
+      padding: 28px;
+      font-size: 13px;
+    }
+    footer span { color: #16a34a; }
+
+    @media (max-width: 640px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 60px 20px; }
+      .card-body { padding: 20px; }
+      .projets-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-title">Veille Technologique MARS 2026</div>
+  <ul class="nav-links">
+    <li><a href="#definition">Definition</a></li>
+    <li><a href="#comment">Comment utiliser</a></li>
+    <li><a href="#importance">Importance</a></li>
+    <li><a href="#projets">Projets</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Veille Technologique — MARS 2026</div>
+  <h1>Open<span>CV</span></h1>
+  <p>La bibliotheque de vision par ordinateur la plus utilisee au monde. Decouvrez comment elle permet aux machines de voir et comprendre le monde.</p>
+</div>
+
+<main>
+
+  <div class="card" id="definition">
+    <div class="card-header">
+      <div class="card-num">01</div>
+      <h2>Qu'est-ce qu'OpenCV ?</h2>
+    </div>
+    <div class="card-body">
+      <p>
+        <strong>OpenCV</strong> (Open Source Computer Vision Library) est une bibliotheque de programmation gratuite et open source specialisee dans la <strong>vision par ordinateur</strong> et le traitement d'images en temps reel. Elle a ete creee en 1999 par Intel et est aujourd'hui utilisee par des millions de developpeurs dans le monde entier.
+      </p>
+      <p>
+        En termes simples, OpenCV permet a un ordinateur de <strong>voir, analyser et comprendre des images et des videos</strong>, exactement comme le fait l'oeil humain. Grace a elle, une machine peut reconnaitre un visage, detecter un objet, lire un code QR ou encore suivre le mouvement d'une personne.
+      </p>
+      <div class="highlight">
+        En resume : OpenCV est la boite a outils qui donne des yeux a un ordinateur. Elle transforme une image ou une video en informations que le programme peut comprendre et utiliser.
+      </div>
+      <p>OpenCV supporte plusieurs langages de programmation :</p>
+      <ul class="liste">
+        <li><span><strong>Python :</strong> le plus utilise avec OpenCV, simple et puissant. C'est le langage recommande pour debuter.</span></li>
+        <li><span><strong>C++ :</strong> le langage original d'OpenCV, tres rapide, utilise pour les applications industrielles.</span></li>
+        <li><span><strong>Java et JavaScript :</strong> pour les applications mobile et web.</span></li>
+      </ul>
+      <p style="margin-top: 14px;">
+        OpenCV contient plus de <strong>2 500 algorithmes</strong> optimises pour le traitement d'images, la detection d'objets, la reconnaissance faciale, la realite augmentee et bien plus encore. C'est pourquoi elle est utilisee par Google, Microsoft, Toyota et de nombreuses autres grandes entreprises.
+      </p>
+    </div>
+  </div>
+
+  <div class="card" id="comment">
+    <div class="card-header">
+      <div class="card-num">02</div>
+      <h2>Comment utiliser OpenCV ?</h2>
+    </div>
+    <div class="card-body">
+      <p>
+        Utiliser OpenCV est plus simple qu'on ne le pense. Voici les etapes pour debuter et un exemple concret en Python :
+      </p>
+      <ul class="liste">
+        <li><span><strong>Etape 1 — Installer OpenCV :</strong> Une seule commande dans le terminal suffit pour installer la bibliotheque sur son ordinateur.</span></li>
+        <li><span><strong>Etape 2 — Importer la bibliotheque :</strong> On importe OpenCV dans son code Python avec le nom court "cv2".</span></li>
+        <li><span><strong>Etape 3 — Charger une image ou video :</strong> On charge le fichier qu'on veut analyser ou traiter.</span></li>
+        <li><span><strong>Etape 4 — Appliquer un traitement :</strong> On applique les fonctions d'OpenCV selon ce qu'on veut faire.</span></li>
+        <li><span><strong>Etape 5 — Afficher ou sauvegarder le resultat :</strong> On affiche l'image traitee dans une fenetre ou on la sauvegarde.</span></li>
+      </ul>
+      <div class="highlight">
+        Pour installer OpenCV en Python, une seule commande suffit : pip install opencv-python
+      </div>
+      <p>Exemple concret — detection de visage en temps reel :</p>
+      <div class="code-block">
+import cv2<br><br>
+detecteur = cv2.CascadeClassifier(<br>
+&nbsp;&nbsp;cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'<br>
+)<br><br>
+camera = cv2.VideoCapture(0)<br><br>
+while True:<br>
+&nbsp;&nbsp;ret, image = camera.read()<br>
+&nbsp;&nbsp;gris = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)<br>
+&nbsp;&nbsp;visages = detecteur.detectMultiScale(gris)<br><br>
+&nbsp;&nbsp;for (x, y, w, h) in visages:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;cv2.rectangle(image, (x,y), (x+w,y+h), (0,255,0), 2)<br><br>
+&nbsp;&nbsp;cv2.imshow('Detection de visages', image)<br>
+&nbsp;&nbsp;if cv2.waitKey(1) == ord('q'):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;break<br><br>
+camera.release()<br>
+cv2.destroyAllWindows()
+      </div>
+      <p>Les principaux outils qui fonctionnent avec OpenCV :</p>
+      <div class="outils-list">
+        <div class="outil-item">
+          <div class="outil-name">Python + OpenCV</div>
+          <div class="outil-desc">La combinaison la plus populaire. Python rend OpenCV accessible aux debutants grace a sa syntaxe simple. C'est le point de depart recommande pour apprendre la vision par ordinateur.</div>
+        </div>
+        <div class="outil-item">
+          <div class="outil-name">NumPy</div>
+          <div class="outil-desc">Bibliotheque de calcul numerique qui travaille main dans la main avec OpenCV. Les images sont traitees comme des tableaux de chiffres et NumPy permet de les manipuler rapidement.</div>
+        </div>
+        <div class="outil-item">
+          <div class="outil-name">TensorFlow et PyTorch</div>
+          <div class="outil-desc">Frameworks d'intelligence artificielle souvent combines avec OpenCV. OpenCV prepare et traite les images, TensorFlow ou PyTorch s'occupent de la reconnaissance et de la classification.</div>
+        </div>
+        <div class="outil-item">
+          <div class="outil-name">Mediapipe</div>
+          <div class="outil-desc">Outil de Google qui s'utilise avec OpenCV pour detecter les mains, le corps, le visage et les expressions en temps reel. Tres utilise pour les applications de realite augmentee.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="importance">
+    <div class="card-header">
+      <div class="card-num">03</div>
+      <h2>L'importance d'OpenCV</h2>
+    </div>
+    <div class="card-body">
+      <p>
+        OpenCV est aujourd'hui l'une des bibliotheques les plus importantes dans le domaine de l'intelligence artificielle et du developpement logiciel. Elle est utilisee dans des secteurs aussi varies que la sante, la securite, l'industrie et l'agriculture.
+      </p>
+      <ul class="liste">
+        <li><span><strong>Securite et surveillance :</strong> OpenCV permet de creer des systemes de surveillance intelligents capables de detecter automatiquement des intrus, reconnaitre des visages ou reperer des comportements suspects.</span></li>
+        <li><span><strong>Medecine et sante :</strong> Les medecins utilisent des outils bases sur OpenCV pour analyser des radios et detecter des maladies comme le cancer avec une precision superieure a celle de l'oeil humain.</span></li>
+        <li><span><strong>Vehicules autonomes :</strong> Les voitures sans conducteur utilisent OpenCV pour voir la route, detecter les panneaux de signalisation, les pietons et les autres vehicules en temps reel.</span></li>
+        <li><span><strong>Agriculture intelligente :</strong> Des drones equipes d'OpenCV survolent les champs pour detecter les maladies des plantes et evaluer la sante des cultures.</span></li>
+        <li><span><strong>Industrie et fabrication :</strong> Les usines utilisent OpenCV pour controler la qualite des produits sur les lignes de production et detecter automatiquement les defauts.</span></li>
+      </ul>
+      <div class="highlight">
+        OpenCV est utilisee par plus de 47 000 entreprises dans le monde, dont Google, Microsoft, Toyota et Amazon. Elle est telechargee plus de 18 millions de fois par mois.
+      </div>
+      <p>
+        En Afrique et en Cote d'Ivoire, OpenCV ouvre des opportunites enormes : detection des maladies du cacao et du cafe, surveillance des forets, controle qualite dans les usines locales ou encore systemes de securite intelligents.
+      </p>
+    </div>
+  </div>
+
+  <div class="card" id="projets">
+    <div class="card-header">
+      <div class="card-num">04</div>
+      <h2>Exemples de projets avec OpenCV</h2>
+    </div>
+    <div class="card-body">
+      <p>
+        Voici des exemples concrets de projets que vous pouvez realiser avec OpenCV, du plus simple au plus avance :
+      </p>
+      <div class="projets-grid">
+        <div class="projet-box">
+          <div class="projet-title">Detection de visages en temps reel</div>
+          <div class="projet-desc">Un programme qui ouvre la camera et detecte automatiquement tous les visages presents en dessinant un rectangle autour de chacun. Le projet ideal pour debuter.</div>
+        </div>
+        <div class="projet-box">
+          <div class="projet-title">Systeme de presence automatique</div>
+          <div class="projet-desc">Un systeme qui reconnait les visages des etudiants ou employes a leur entree et marque automatiquement leur presence. Tres utile pour les ecoles et entreprises en Cote d'Ivoire.</div>
+        </div>
+        <div class="projet-box">
+          <div class="projet-title">Detection de plaques d'immatriculation</div>
+          <div class="projet-desc">Un programme qui analyse les images de vehicules, detecte la plaque d'immatriculation et lit automatiquement les caracteres. Utile pour les parkings et systemes de securite.</div>
+        </div>
+        <div class="projet-box">
+          <div class="projet-title">Controle de qualite de produits</div>
+          <div class="projet-desc">Un systeme qui analyse des photos de produits sur une ligne de production et detecte automatiquement les defauts sans qu'un humain ait besoin de les inspecter.</div>
+        </div>
+        <div class="projet-box">
+          <div class="projet-title">Detection de maladies sur les plantes</div>
+          <div class="projet-desc">Un programme qui analyse des photos de feuilles et detecte les signes de maladies. Tres adapte a l'agriculture ivoirienne pour proteger les cultures de cacao et cafe.</div>
+        </div>
+        <div class="projet-box">
+          <div class="projet-title">Application de realite augmentee</div>
+          <div class="projet-desc">Une application qui utilise la camera pour superposer des elements virtuels sur le monde reel en temps reel. Par exemple, essayer des lunettes virtuellement avant de les acheter.</div>
+        </div>
+      </div>
+      <div class="highlight" style="margin-top: 24px;">
+        Pour commencer, le projet le plus simple est la <strong>detection de visages en temps reel</strong>. Il vous faut Python, OpenCV et une camera. En moins d'une heure, vous avez un programme fonctionnel.
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Veille Technologique — <span>OpenCV</span> — Simplon Cote d'Ivoire — MARS 2026
+</footer>
+
+</body>
+</html>
